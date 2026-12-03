@@ -65,13 +65,15 @@ function Open-LabSqlConnection {
     if (-not ('System.Data.SqlClient.SqlConnection' -as [type])) {
         throw 'System.Data.SqlClient is not available in this PowerShell. Run the hook with PowerShell 7.'
     }
+    # The builder is a dictionary, so PowerShell turns $builder.DataSource = ... into a lookup of the key
+    # 'DataSource', which SqlClient rejects ("Keyword not supported"). Set the keywords by name instead.
     $builder = [System.Data.SqlClient.SqlConnectionStringBuilder]::new()
-    $builder.DataSource = "tcp:$Server,1433"
-    $builder.InitialCatalog = $Database
-    $builder.Encrypt = $true
-    $builder.TrustServerCertificate = $false
-    $builder.ConnectTimeout = 60
-    $builder.ApplicationName = 'agentic-data-bootcamp'
+    $builder['Data Source'] = "tcp:$Server,1433"
+    $builder['Initial Catalog'] = $Database
+    $builder['Encrypt'] = $true
+    $builder['TrustServerCertificate'] = $false
+    $builder['Connect Timeout'] = 60
+    $builder['Application Name'] = 'agentic-data-bootcamp'
     $deadline = [DateTimeOffset]::UtcNow.AddSeconds($TimeoutSeconds)
     while ($true) {
         $connection = [System.Data.SqlClient.SqlConnection]::new($builder.ConnectionString)
